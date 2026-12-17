@@ -24,6 +24,21 @@ Tiers collapse, but the discipline still works:
   session that never saw the builder's reasoning — same model is acceptable,
   same context is not.
 
+## Cross-runtime verification
+
+- Prefer verifying consequential work on a **different runtime or model family**
+  than the builder (e.g., an external read-only reviewer inspecting code built
+  by your primary coding runtime). If using a single provider, enforce a fresh,
+  read-only session with no builder reasoning in its context.
+
+## Quota & context discipline
+
+- Keep flagship and coordinator tiers on framing, specs, design rulings, and
+  final ground-truth verification; offload bulk mechanical, scouting, or
+  machine-checkable tasks to cheaper worker tiers.
+- Keep coordinator sessions short and focused; write a verified handoff and
+  start a fresh session rather than resuming bloated cold context.
+
 ## No effort parameter
 
 Ignore every "effort" field (write `n/a`). Escalation goes straight to the next
@@ -31,5 +46,7 @@ tier (multi-tier) or to prompt changes (single-model).
 
 ## Re-verification
 
-Model IDs, context limits, and effort values change with provider releases.
-Re-check them after upgrades and update `orchestration-config.md` with the date.
+Model IDs, context limits, and effort values change frequently across releases.
+Always query live callable model IDs via the CLI (`agy models`, `grok models`,
+or your provider CLI's `--help`/model list) rather than copying slugs from
+older docs, and update `orchestration-config.md` with the verification date.

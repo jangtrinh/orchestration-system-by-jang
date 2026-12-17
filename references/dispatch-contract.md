@@ -8,6 +8,10 @@ Paths, models, and gates come from `orchestration-config.md`; command syntax fro
 
 - Runtime healthy; its current docs/help reloaded after any upgrade.
 - Worker launcher starts in a fresh shell/session.
+- Disk-headroom check before parallel waves (`df -h`); clear stale worktrees first.
+- Uncached verification command confirmed (no incremental cache or swallowed exit codes).
+- Repo visibility/boundary check: keep public targets free of private host paths,
+  internal files, or leaked credentials.
 - Shared-resource check: other live workers or people on the same files,
   database, or document? If nothing can be locked, write a lock note in the work
   dir and have the verifier look for foreign changes during the window.
@@ -35,7 +39,9 @@ permissions · isolation · dependencies · approval gates (STOP + ask condition
 Controller answers only from the approved plan/acceptance.md (cites the line).
 Scope changes and approval gates go to the human; their verbatim answer is relayed.
 ## Verification (worker's own — not final)
-exact checks · expected result/state · checks run AFTER the last change
+exact uncached checks · expected result/state · forbid `--no-verify` / `|| true` / skipped tests · checks run AFTER the last change
+## Evidence & binary proof
+large binary/visual proof (screenshots, renders, captures) lives outside Git in the configured external evidence dir, cited in report by path + SHA-256 hash
 ## Completion report
 acceptance table → changes → findings → assumptions → unresolved → Status line (§4)
 ## Worker preamble
@@ -58,6 +64,12 @@ Use the tiers from the config. In `single-model` mode, see `provider-notes.md`.
 | Counsel (hard fork, 2 failures) | strongest, advisory-only | advice, no changes |
 
 Rules:
+- **Runtime & capability fit:** Keep same-runtime workers in-session; use external
+  runtimes when cross-runtime independence or domain specialization helps (e.g.,
+  keep visual/UI work on UI-strong runtimes with visual inspection; route
+  mechanical/bulk tasks to cheap tiers paired with automatic checkers).
+- Verify live callable model slugs via CLI (`<cli> models` / `--help`) before
+  dispatch — never trust memorized slugs after an upgrade.
 - The cheap tier never gets tasks containing irreversible steps or
   compliance/policy constraints — split those out or route up.
 - Escalation: a failure an automatic checker (tests, validator, linter, schema
@@ -93,6 +105,12 @@ launch so retry artifacts are distinguishable. Use whatever the OS provides
 3. Model actually used: read it from the worker's transcript/logs where available;
    mismatch ⇒ `REFUSED`-class. Never swap silently.
 4. Scan the worker output for refusals/access errors. Found ⇒ `REFUSED`, quote verbatim.
+5. **Anti-false-green check:** Confirm checks ran **uncached** *after* the last
+   edit and were not bypassed (`--no-verify`, `|| true`, `--passWithNoTests`,
+   or stale pre-edit logs).
+6. **Visual proof check (when applicable):** UI or visual deliverables require
+   concrete visual proof (inspected screenshot or render, stored outside Git
+   when large), never text-only confirmation.
 
 Classify: `DONE | DONE_WITH_CONCERNS | NO-OP | REFUSED`. `NO-OP`/`REFUSED` go to
 the human with the original text — never reported as done.
@@ -144,12 +162,15 @@ Identical repeated finding → counsel, then the human decides.
 
 - After each accepted completion: reuse the same worker immediately, or release it.
   Keep it only on the human's request.
+- **Workspace & build-artifact cleanup:** Remove finished or merged git worktrees
+  (`git worktree remove --force <path> && git worktree prune`) and temporary
+  build directories immediately after independent verification passes.
 - A failed launch may leave a stray terminal/process: inspect it, fix the cause,
   retry into the same resource (linking the failed attempt). No orphans, no duplicates.
 - If the human typed into a worker, their input outranks the dispatch — read the
   tail before closing; ask if an instruction is pending.
-- Close: every task completed/failed, every worker accounted, a trace block in
-  the plan (run id, task/attempt ids incl. failed ones and why).
+- Close: every task completed/failed, every worker accounted, finished worktrees
+  removed, a trace block in the plan (run id, task/attempt ids incl. failed ones and why).
 
 ## 8. What this contract does NOT prove
 

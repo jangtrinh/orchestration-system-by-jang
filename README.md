@@ -8,9 +8,9 @@
 </picture>
 </p>
 
-A portable way to delegate work to AI agents without losing control: an explicit dispatch contract, recorded routing, a verifier who is not the builder, detection of no-ops and refusals, and cleanup of every worker. It is plain Markdown: one skill file, a setup guide, a config template and four references. There is no code to install and nothing runs on its own.
+A portable baseline for delegating work to AI agents without losing control: depth-matched dispatch contracts, recorded live-verified routing, cross-runtime independent verification, anti-false-green checks, and full worker/workspace cleanup. It is plain Markdown — one skill file, a setup guide, a config template, and four references — intentionally kept free of runtime-specific hooks, proprietary tooling, or domain rubrics so it drops cleanly into any stack.
 
-It works for code and for non-code work (research, content, data, design). The runtime adapters cover Claude Code, Codex CLI, Orca, Cursor and Gemini CLI, any other runtime that can launch an agent and wait for it, and a single chat session with no sub-agents. One model or several.
+It works for code and for non-code work (research, content, data, design). The runtime adapters cover Claude Code, Antigravity (`agy`), Grok CLI (`grok`), Orca, Codex CLI, Cursor, Gemini CLI, any other runtime that can launch an agent and wait for it, and a single chat session with no sub-agents. One model or several.
 
 FREE + source-available ([PolyForm Shield 1.0.0](LICENSE)).
 
@@ -62,7 +62,7 @@ Your AI checks your environment, asks you at most 5 questions in one message, in
 | `orchestration-config.template.md` | The only file with local choices (runtime, models, paths, approval gates) |
 | `references/dispatch-contract.md` | Task spec, routing, state pin, post-checks, verifier brief, cleanup |
 | `references/worker-preamble.md` | Discipline block pasted into every non-trivial worker prompt |
-| `references/runtime-adapters.md` | Abstract operations mapped to Claude Code, Codex CLI, Orca, Cursor and Gemini CLI, a generic runtime, and single-session |
+| `references/runtime-adapters.md` | Abstract operations mapped to Claude Code, Antigravity (`agy`), Grok CLI (`grok`), Orca, Codex CLI, Cursor, Gemini CLI, generic runtimes, and single-session |
 | `references/provider-notes.md` | Model-tier and effort guidance that depends on the provider |
 
 The core files never need editing. Everything local lives in
@@ -95,11 +95,12 @@ Update later with `git pull`. Your `orchestration-config.md` is git-ignored, so 
 FRAME → ACCEPTANCE → ROUTE → DISPATCH → EXECUTE → VERIFY → REPORT
 ```
 
-- **Exit 0 is not done.** Workers can report success on a no-op or a refusal, so the controller checks that the pinned state actually changed. Every attempt ends as `DONE`, `DONE_WITH_CONCERNS`, `NO-OP` or `REFUSED`.
-- **Builder ≠ verifier.** Self-review misses what the builder misunderstood. The final check comes from a different attempt with a fresh context, read-only.
-- **Routing is recorded.** Role, tier, effort and a one-line reason per task make cost and failures auditable.
-- **Guards live in the prompt.** A worker only follows rules it was given, so `references/worker-preamble.md` goes into every non-trivial worker prompt.
-- **Weak tiers stay off irreversible steps.** A well-formatted report can still wrap a destructive mistake.
+- **Depth-matched, one control plane.** Match orchestration depth to risk and ambiguity. Keep same-runtime workers lightweight in-session; use an external orchestrator (like Orca or a CLI runner) when you need cross-runtime isolation or visible workspaces.
+- **Exit 0 is not done (anti-false-green & visual proof).** Workers can report success on a no-op or cached pass. Re-run checks **uncached** after the last edit (no `|| true` or skipped tests), verify pinned state changed, and require concrete visual proof for UI/visual tasks. Every attempt ends as `DONE`, `DONE_WITH_CONCERNS`, `NO-OP` or `REFUSED`.
+- **Builder ≠ verifier (prefer cross-runtime).** Self-review misses what the builder misunderstood. Prefer verifying consequential work on a different runtime/model family (or at minimum a fresh read-only context).
+- **Routing is recorded and live-verified.** Role, tier, effort and a one-line reason per task make cost and failures auditable; always verify live model slugs from the CLI after upgrades.
+- **Guards & boundary hygiene live in the prompt.** Paste `references/worker-preamble.md` into every non-trivial worker prompt: treat external URLs/files as untrusted data, never leak secrets or shell traces, and keep weak tiers off irreversible steps.
+- **Clean up workspaces and keep heavy binaries out of Git.** Remove finished worktrees and temporary build directories right after verification; store heavy binary proof outside Git referenced by path and SHA-256 hash.
 - **Approval gates stay with the human.** Delete, publish, deploy, merge, migrate, spend and messaging people are gated by default.
 
 `SKILL.md` adds three operating modes (full handoff, lightweight prompt, supervised), 12 binding invariants, a bounded verify-and-fix loop (3 rounds by default) and a completion checklist.

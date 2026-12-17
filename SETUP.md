@@ -19,14 +19,14 @@ Record each finding as FACT (observed) or ASSUMPTION.
 
 | Detect | How |
 |---|---|
-| Runtime | Which one you are running in; also look for `~/.claude/`, `.claude/`, `~/.codex/`, `AGENTS.md`, `.cursor/rules/`, `GEMINI.md`, `~/.gemini/`, an `orca` binary |
+| Runtime | Which one you are running in; also look for `~/.claude/`, `.claude/`, `~/.codex/`, `AGENTS.md`, `.cursor/rules/`, `GEMINI.md`, `~/.gemini/`, `~/.grok/`, and `agy`, `grok`, or `orca` binaries |
 | Can spawn sub-agents? | Do you have a tool/command that launches another agent with its own context? |
-| Worker models | Models you can choose at spawn time (tool schema, CLI `--help`, config files) |
+| Worker models | Live models you can choose at spawn time (`agy models`, `grok models`, tool schema, CLI `--help`, config files) |
 | Effort control | Does the spawn tool/CLI itself accept a reasoning-effort/thinking-budget parameter? A prompt-only convention does not count — note it under human-specific notes |
 | Work domain | Git repo present? Code files? Or documents/data/design assets? |
 | State-change evidence | git (diff) · files (mtime/snapshot) · external system (API/DB/doc versions) |
 | OS shell | POSIX (macOS/Linux) or Windows (PowerShell) |
-| Project root | Folder your human named; else the current working directory; ask only if neither is clear |
+| Project root & control plane | Folder your human named (else current working directory); also check for an existing central skills/config control-plane repo in monorepo or multi-repo setups |
 | Existing rules | Orchestration/delegation rules already active — check BOTH project files (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `.cursor/rules/`, `.claude/`) AND global ones (`~/.claude/CLAUDE.md`, `~/.claude/rules/`, `~/.codex/AGENTS.md`, `~/.gemini/GEMINI.md`) plus anything already in your own context. Never overwrite them |
 | Can you ask your human? | Interactive chat available, or headless/unattended run |
 
@@ -35,11 +35,16 @@ Record each finding as FACT (observed) or ASSUMPTION.
 | Runtime | Put the folder at | Pointer line goes in |
 |---|---|---|
 | Claude Code | `~/.claude/skills/orchestration-system-by-jang/` (global) or `.claude/skills/…` (project) | `CLAUDE.md` — required for project scope; optional for global (skills auto-load by description) |
+| Antigravity (`agy`) / Gemini CLI | `~/.gemini/orchestration-system-by-jang/` or project | `GEMINI.md` |
+| Grok CLI (`grok`) | `~/.grok/skills/orchestration-system-by-jang/` or central skills store | runtime rules / adapter file |
 | Codex CLI | `~/.codex/skills/orchestration-system-by-jang/` if skills are supported, else any path | `AGENTS.md` |
 | Cursor | `.cursor/orchestration-system-by-jang/` | a rule in `.cursor/rules/` (always apply) |
-| Gemini CLI | `~/.gemini/orchestration-system-by-jang/` or project | `GEMINI.md` |
 | Orca | same as the agent runtime Orca launches | that runtime's file |
 | Other / chat-only | any stable path, or paste `SKILL.md` into the system prompt | system prompt / custom instructions |
+
+For monorepo or multi-repo setups with an existing central skills control-plane repo,
+store or symlink this folder once in that central skills store rather than duplicating it
+into every repository.
 
 Pointer line (adapt path):
 `Before delegating to, spawning, or supervising any agent, read <path>/SKILL.md and <path>/orchestration-config.md and follow them.`

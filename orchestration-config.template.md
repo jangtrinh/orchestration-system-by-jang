@@ -9,7 +9,7 @@ Copy to `orchestration-config.md` and fill every `<...>`. Mark guessed values
 - Pointer line added to: <file path | none (auto-loaded)>
 
 ## Runtime
-- Runtime: <Claude Code | Codex CLI | Cursor | Gemini CLI | Orca | other: name>
+- Runtime: <Claude Code | Antigravity (agy) | Grok CLI | Codex CLI | Cursor | Gemini CLI | Orca | other: name>
 - Adapter section: <name from references/runtime-adapters.md>
 - Can spawn sub-agents: <yes | no → adapter single-session>
 - Shell: <POSIX | PowerShell>
@@ -20,6 +20,7 @@ Copy to `orchestration-config.md` and fill every `<...>`. Mark guessed values
 - workhorse tier: <model id>
 - deep tier: <model id | n/a>
 - strongest tier (counsel/judgment): <model id | n/a>
+- Cross-runtime verifier: <different runtime/model | fresh session>
 - Effort control: <parameter name and allowed values | not supported>
 - Model IDs last verified: <YYYY-MM-DD, how>
 
@@ -28,6 +29,7 @@ Copy to `orchestration-config.md` and fill every `<...>`. Mark guessed values
 - Pin method(s): <git | file-snapshot | external-state: which system>
 - Work dir for plans: <path, default plans/>
 - Reports dir: <path, default plans/reports/>
+- External evidence dir (optional): <path outside git for heavy binaries/screenshots, or n/a>
 - Max verify→fix rounds: <3>
 
 ## Precedence
