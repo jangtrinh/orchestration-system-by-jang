@@ -42,9 +42,13 @@ Record each finding as FACT (observed) or ASSUMPTION.
 | Orca | same as the agent runtime Orca launches | that runtime's file |
 | Other / chat-only | any stable path, or paste `SKILL.md` into the system prompt | system prompt / custom instructions |
 
-For monorepo or multi-repo setups with an existing central skills control-plane repo,
-store or symlink this folder once in that central skills store rather than duplicating it
-into every repository.
+### Scaling across workspaces
+
+| Layout | Where to install | How to keep boundaries clean |
+|---|---|---|
+| **Single repo** | Runtime's project or global folder | One `orchestration-config.md` next to `SKILL.md` |
+| **Monorepo** | Once at monorepo root (or user global dir) | Declare exact package/dir paths in `Allowed to change` per task; isolate parallel writers with git worktrees |
+| **Multi-repo / portfolio** | Once in a central skills/config repo, linked/symlinked into each runtime home | Keep public vs private repos partitioned (separate licenses, separate external evidence dirs outside Git, zero private paths in public repos) |
 
 Pointer line (adapt path):
 `Before delegating to, spawning, or supervising any agent, read <path>/SKILL.md and <path>/orchestration-config.md and follow them.`
@@ -92,6 +96,8 @@ folder and fill every field from §1 and §3. Pick:
 1. Re-open the installed `SKILL.md` and `orchestration-config.md` from their final
    paths (proves S2/S3).
 2. Search the config for unfilled `<` placeholders; there must be none (S1).
+   - *Optional (`2b`):* Run the zero-dependency checker:
+     `python3 <path>/scripts/verify-setup.py --config <path>/orchestration-config.md [--pointer <instruction-file>]`.
 3. Draft, but do not dispatch, one task spec for a harmless sample task
    ("summarize the README of this project") using `references/dispatch-contract.md`
    §1, with acceptance IDs A1/C1/V1 and a routing line from the config (S4).

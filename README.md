@@ -64,6 +64,7 @@ Your AI checks your environment, asks you at most 5 questions in one message, in
 | `references/worker-preamble.md` | Discipline block pasted into every non-trivial worker prompt |
 | `references/runtime-adapters.md` | Abstract operations mapped to Claude Code, Antigravity (`agy`), Grok CLI (`grok`), Orca, Codex CLI, Cursor, Gemini CLI, generic runtimes, and single-session |
 | `references/provider-notes.md` | Model-tier and effort guidance that depends on the provider |
+| `scripts/verify-setup.py` | Optional zero-dependency Python 3 stdlib validator for repo integrity, config placeholders, and setup verification |
 
 The core files never need editing. Everything local lives in
 `orchestration-config.md`, generated from the template during setup.
@@ -110,7 +111,7 @@ FRAME → ACCEPTANCE → ROUTE → DISPATCH → EXECUTE → VERIFY → REPORT
 - It is a policy, not a scheduler. It relies on your runtime to launch, wait on and release workers, and on the agent to follow it.
 - In a single chat session the builder and the verifier are the same agent. The skill asks for a fresh session for verification, or a plain statement that verification was not independent.
 - `references/runtime-adapters.md` and `references/provider-notes.md` name specific CLIs and model tiers. Re-check them after a runtime or provider upgrade.
-- There are no automated checks in this repository.
+- The optional `scripts/verify-setup.py` validates setup config and repo integrity locally (Python 3 stdlib, zero dependencies); runtime enforcement still relies on your host.
 
 ## Credit and license
 

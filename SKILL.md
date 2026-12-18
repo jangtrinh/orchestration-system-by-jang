@@ -4,7 +4,7 @@ description: "Orchestration System by Jang. Use when spawning, supervising, hand
 license: PolyForm Shield 1.0.0 (see LICENSE)
 metadata:
   author: Jang
-  version: 2.1.0
+  version: 2.2.0
   category: orchestration
   tags: [agents, orchestration, delegation, verification]
 ---
@@ -109,6 +109,9 @@ Never mix modes (e.g. a "handoff" you secretly poll).
 
 - Read `orchestration-config.md` and `references/dispatch-contract.md`; fill
   every spec section (or `n/a`).
+- Scale cleanly by workspace layout (`SETUP.md` §2): keep one installation at
+  the monorepo root or central skills store, scope `Allowed to change` per task,
+  and keep public vs private repos partitioned.
 - Paste `references/worker-preamble.md` into every non-trivial worker prompt.
 - Check the worker launcher works in a **fresh** shell/session — a live session
   proves nothing (auto-updaters can break new launches).
