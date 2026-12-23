@@ -37,6 +37,10 @@ SECRET_PATTERNS = (
     ("google-api-key", re.compile(r"AI" + r"za[A-Za-z0-9_-]{30,}")),
 )
 
+# Every template placeholder opens a bullet's value: "- Label: <...>" or "- <...>".
+# Web links (<https://...>) and HTML comments in that position are not placeholders.
+PLACEHOLDER = re.compile(r"^[ \t]*[-*][ \t]+(?:[^<\n]*:[ \t]*)?(<(?!https?://|!--)[^>\n]+>)", re.M)
+
 
 def strip_code(text: str) -> str:
     text = re.sub(r"```[\s\S]*?```", "", text)
@@ -81,7 +85,7 @@ def check_config(config_path: Path) -> list[str]:
             errors.append(f"{config_path.name} missing required section '{section}'")
 
     cleaned = strip_code(text)
-    placeholders = re.findall(r"<[^>\n]+>", cleaned)
+    placeholders = PLACEHOLDER.findall(cleaned)
     if placeholders:
         errors.append(f"{config_path.name} has unfilled placeholder(s): {placeholders[:5]}")
     return errors
